@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three-Disc Covering Optimization</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202428;background:#fff;font:14px/1.45 Arial,sans-serif}header{padding:20px 4vw 15px;border-bottom:1px solid #e4e7e9}h1{font-size:28px;margin:0 0 6px}header p{margin:0;color:#626a70;max-width:900px;font-size:13px}main{max-width:1380px;margin:auto;padding:16px 3vw 24px}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.card{border:1px solid #e1e5e8;border-radius:9px;padding:14px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.head h2{font-size:15px;margin:0}.tag{font-size:10px;letter-spacing:1px;color:#858d93;font-weight:bold}svg{display:block;width:100%;height:auto}.diagram-key{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:7px 0 2px}.diagram-key span{font-size:11px;background:#f5f7f8;border:1px solid #e4e8ea;border-radius:5px;padding:5px 8px}.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#687078;font-size:11px;margin:5px}.legend span{display:flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:50%;display:inline-block}.eq{text-align:center;border-top:1px solid #edf0f2;margin-top:8px;padding-top:8px;font:15px Georgia,serif}.presets{background:#f7f8f9;border-radius:7px;padding:10px;margin-bottom:12px}.presets small{display:block;color:#6c747a;font-size:10px;margin-bottom:7px}.buttons{display:flex;flex-wrap:wrap;gap:6px}.button{border:1px solid #d7dde1;border-radius:5px;background:#fff;padding:7px 10px;font-size:11px;cursor:pointer;color:#2a3034}.button:hover,.button.active{background:#272c30;color:white;border-color:#272c30}.readout{font-size:10px;color:#687078;margin-top:7px;min-height:14px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 15px}.control label{display:block;font-weight:bold;font-size:12px;margin-bottom:5px}.val{float:right;font-weight:normal;color:#555f66}input[type=number]{width:100%;border:1px solid #cfd5d9;border-radius:5px;padding:7px;font-size:13px}input[type=range]{width:100%;accent-color:#30363a;margin:7px 0 0}#targetSlider{accent-color:#cf3d3d}.bounds{display:flex;justify-content:space-between;color:#899097;font-size:10px}.dual{display:grid;grid-template-columns:1fr 88px;gap:8px;align-items:center}.dual input[type=number]{padding:6px;font-size:12px}.wide{grid-column:1/-1}.jump{margin-top:12px;width:100%;background:#292e32;color:#fff;border:0;border-radius:5px;padding:9px;cursor:pointer}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.stat{background:#f7f8f9;border-radius:6px;padding:8px}.stat small{display:block;color:#747d84;font-size:10px}.stat b{font-size:17px;font-variant-numeric:tabular-nums}.states{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.state{padding:9px;background:#f7f8f9;border-left:3px solid #aaa;border-radius:4px;font-size:11px}.state b{display:block;font-size:12px;margin-bottom:2px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.note{font-size:10px;color:#747d84;margin-top:4px}footer{text-align:center;color:#969da2;font-size:10px;padding:12px;border-top:1px solid #e5e8ea}@media(max-width:820px){.layout,.lower{grid-template-columns:1fr}}@media(max-width:500px){header{padding:17px 15px}h1{font-size:23px}main{padding:12px}.controls{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.states{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Three-Disc Covering Optimization</h1>
+<p>Three identical discs are centred at the vertices of an equilateral triangle. The target circle is centred at the triangle centroid; adjust R, s and r to test complete coverage.</p>
+</header>
+<main>
+<div class="layout">
+<section class="card">
+<div class="head"><h2>01 · Geometric model</h2><span class="tag">LIVE MODEL</span></div>
+<svg id="geometry" viewBox="0 0 600 470" aria-label="Three discs with radius R centred at A, B and C; their equilateral centre triangle has side s; the target circle centred at O has radius r.">
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#f0f1f2"/></pattern></defs>
+<rect width="600" height="470" fill="url(#grid)"/>
+<g id="discs"></g><polygon id="triangle" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 5"/>
+<circle id="target" fill="none" stroke="#d43d3d" stroke-width="3"/>
+<g id="dots"></g><g id="annotations"></g><circle cx="300" cy="235" r="4" fill="#17191b"/>
+<text x="310" y="250" font-size="11" font-weight="bold" fill="#222">O · centroid</text>
+</svg>
+<div class="legend"><span><i class="swatch" style="background:#aaa"></i> Three discs</span><span><i class="swatch" style="border:2px solid #d43d3d"></i> Target circle</span><span><i class="swatch" style="background:#17191b"></i> Disc centres</span></div>
+<div class="diagram-key"><span><b>R</b> = radius of each disc</span><span><b>s</b> = side length of centre triangle</span><span><b>r</b> = target-circle radius</span><span><b>O</b> = centroid / target centre</span></div>
+<div class="eq">r<sub>cover</sub>(s) = <span style="color:#2469a5">s/(2√3)</span> + √(R² − s²/4)</div><div class="note" style="text-align:center">The limiting direction is the angle bisector of the 120° gap between adjacent disc centres.</div>
+<div class="note" style="text-align:center">R: individual disc radius · s: distance between adjacent disc centres · r_cover: largest target radius covered</div>
+</section>
+<section class="card">
+<div class="head"><h2>02 · Quick demonstrations</h2><span class="tag">PRESETS</span></div>
+<div class="presets">
+<small>Three essential cases: increasing, maximum, and decreasing.</small>
+<div class="buttons">
+<button class="button" data-p="increasing">Increasing</button>
+<button class="button" data-p="critical">Maximum (critical)</button>
+<button class="button" data-p="decreasing">Decreasing</button>
+</div>
+<div id="presetText" class="readout">Choose a preset to update the model.</div>
+</div>
+<div class="controls">
+<div class="control"><label for="R">Disc radius R (each disc) <span class="val" id="Rv">5.00 cm</span></label><input id="R" type="number" min=".1" max="100" step=".1" value="5"></div>
+<div class="control"><label for="s">Centre-triangle side length s <span class="val" id="sv">5.00 cm</span></label><div class="dual"><input id="s" type="range" min=".001" max="8.66" step="any" value="5"><input id="sNumber" type="number" min=".001" max="8.66" step=".01" value="5" aria-label="Enter s directly"></div><div class="bounds"><span>0</span><span id="smax">8.66 cm</span></div></div>
+<div class="control wide"><label for="targetSlider">Target-circle radius r <span class="val" id="rv">5.77 cm</span></label><div class="dual"><input id="targetSlider" type="range" min="0" max="7.5" step="any" value="5.77"><input id="rNumber" type="number" min="0" max="7.5" step=".01" value="5.77" aria-label="Enter r directly"></div><div class="bounds"><span>0</span><span id="rmaxSlider">7.50 cm</span></div></div>
+</div>
+<p class="note" style="margin:10px 0 0">Edit any value directly or drag either slider. The critical values are recalculated from your selections; no critical point is locked in.</p>
+<div class="stats">
+<div class="stat"><small>Current covered radius</small><b id="currentR">5.77</b></div>
+<div class="stat"><small>Optimal side s*</small><b id="optimalS">5.00</b></div>
+<div class="stat"><small>Maximum radius rₘₐₓ</small><b id="maximumR">5.77</b></div>
+<div class="stat"><small>Current ratio r/R</small><b id="ratio">1.15</b></div>
+<div class="stat"><small>Manual target ratio</small><b id="manualRatio">1.15</b></div>
+<div class="stat"><small>Critical target ratio r*/R</small><b id="criticalRatio">1.15</b></div><div class="stat"><small>Lower critical side s₁</small><b id="criticalLow">—</b></div><div class="stat"><small>Upper critical side s₂</small><b id="criticalHigh">—</b></div>
+</div>
+<div class="states">
+<div class="state" id="derivative"><b>Maximum · zero tolerance</b>r′(s) = 0</div>
+<div class="state" id="playability"><b>Zero tolerance</b>Hardest fully covered target</div>
+</div>
+</section>
+</div>
+<div class="lower">
+<section class="card">
+<div class="head"><h2>03 · Optimization curve</h2><span class="tag">CALCULUS</span></div>
+<svg id="chart" viewBox="0 0 560 300" aria-label="Optimization curve"></svg>
+<div class="note">Black curve: r_cover(s) · Red dot: current s · Orange: maximum at s = R · Blue line/dots: target r and its critical boundary values</div>
+</section>
+<section class="card">
+<div class="head"><h2>04 · Geometry check</h2><span class="tag">COVERAGE</span></div>
+<p style="font-size:12px;color:#606970;margin:5px 0 10px">The target circle (radius r) is fully covered when r ≤ r<sub>cover</sub>(s). The selected r also determines the critical boundary side lengths where equality holds. The limiting reach occurs along an angle bisector of the 120° gap between adjacent disc centres. The centre-to-centroid distance is s/√3.</p>
+<div class="eq">r<sub>cover</sub>(s) = s/(2√3) + √(R² − s²/4)</div>
+<div class="eq">r′<sub>cover</sub>(s) = 1/(2√3) − s/[4√(R² − s²/4)]</div>
+<div class="eq">r′<sub>cover</sub>(s) = 0 &nbsp; ⟹ &nbsp; s<sub>opt</sub> = R</div>
+<div class="eq">r<sub>max</sub> = r<sub>cover</sub>(R) = 2R/√3 ≈ 1.1547R</div>
+<div class="eq">For a chosen target r: r = r<sub>cover</sub>(s) gives its critical boundary value(s) s₁, s₂.</div>
+<p class="note">For 0 &lt; s &lt; R, r′(s) &gt; 0 (increasing); for R &lt; s ≤ √3R, r′(s) &lt; 0 (decreasing). Thus s = R is the unique maximum.</p>
+<div id="geometryCheck" style="margin-top:12px;padding:12px;background:#f7f8f9;border-radius:6px;font-size:12px"></div>
+</section>
+</div>
+</main>
+<footer>BC Calculus 12 · Symmetric three-disc union coverage model · Values rounded to 2 decimal places</footer>
+<script>
+const SQ3=Math.sqrt(3),$=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+let R=5,s=5,targetR=2*R/SQ3;
+const f=n=>Number(n).toFixed(2);
+function cover(x){return x/(2*SQ3)+Math.sqrt(Math.max(0,R*R-x*x/4))}
+function derivative(x){const q=Math.sqrt(Math.max(0,R*R-x*x/4));return q<1e-10?-Infinity:1/(2*SQ3)-x/(4*q)}
+function svg(tag,attrs){const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
+function drawGeometry(){
+ const cx=300,cy=235,scale=125/R,d=s/SQ3*scale,rad=125,angles=[-Math.PI/2,Math.PI/6,5*Math.PI/6];
+ const pts=angles.map(a=>({x:cx+d*Math.cos(a),y:cy+d*Math.sin(a)}));
+ $("discs").replaceChildren();$("dots").replaceChildren();$("annotations").replaceChildren();
+ pts.forEach(p=>$("discs").append(svg("circle",{cx:p.x,cy:p.y,r:rad,fill:"#999","fill-opacity":".34",stroke:"#888","stroke-width":"1.2"})));
+ $("triangle").setAttribute("points",pts.map(p=>p.x+","+p.y).join(" "));
+ $("target").setAttribute("cx",cx);$("target").setAttribute("cy",cy);$("target").setAttribute("r",targetR*scale);
+ pts.forEach((p,i)=>{
+   $("dots").append(svg("circle",{cx:p.x,cy:p.y,r:4.2,fill:"#17191b",stroke:"#fff","stroke-width":"1"}));
+   const lab=svg("text",{x:p.x+(i===0?8:-18),y:p.y+(i===0?-8:16),"font-size":"12","font-weight":"bold",fill:"#17191b","paint-order":"stroke",stroke:"#fff","stroke-width":"3"});lab.textContent=["A","B","C"][i];$("annotations").append(lab);
+ });
+ const ang=Math.PI/6,rx=cx+targetR*scale*Math.cos(ang),ry=cy+targetR*scale*Math.sin(ang);
+ $("annotations").append(svg("line",{x1:cx,y1:cy,x2:rx,y2:ry,stroke:"#d43d3d","stroke-width":"2.5"}));
+ const rlab=svg("text",{x:(cx+rx)/2+5,y:(cy+ry)/2-7,"font-size":"13","font-weight":"bold",fill:"#c52f35","paint-order":"stroke",stroke:"#fff","stroke-width":"3"});rlab.textContent="r";$("annotations").append(rlab);
+ const a=pts[1],b=pts[2],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+ const sl=svg("text",{x:mx-18,y:my+20,"font-size":"13","font-weight":"bold",fill:"#202428","paint-order":"stroke",stroke:"#fff","stroke-width":"4"});sl.textContent="s";$("annotations").append(sl);
+ const p=pts[0];$("annotations").append(svg("line",{x1:p.x,y1:p.y,x2:p.x+rad*.72,y2:p.y-rad*.69,stroke:"#2469a5","stroke-width":"2.5"}));
+ const Rlab=svg("text",{x:p.x+rad*.45+5,y:p.y-rad*.48-5,"font-size":"13","font-weight":"bold",fill:"#2469a5","paint-order":"stroke",stroke:"#fff","stroke-width":"4"});Rlab.textContent="R";$("annotations").append(Rlab);
+}
+function drawChart(){
+ const root=$("chart");root.replaceChildren();const L=48,Q=540,T=16,B=246,xmax=SQ3*R,ymax=1.60*R,X=x=>L+x/xmax*(Q-L),Y=y=>B-y/ymax*(B-T);
+ for(let i=0;i<=4;i++){const y=B-i*(B-T)/4;root.append(svg("line",{x1:L,y1:y,x2:Q,y2:y,stroke:"#e9ecee"}));let t=svg("text",{x:L-7,y:y+4,"text-anchor":"end","font-size":"10",fill:"#747d83"});t.textContent=f(ymax*i/4);root.append(t)}
+ for(let i=0;i<=4;i++){const x=L+i*(Q-L)/4;root.append(svg("line",{x1:x,y1:T,x2:x,y2:B,stroke:"#f0f1f2"}));let t=svg("text",{x,y:B+16,"text-anchor":"middle","font-size":"10",fill:"#747d83"});t.textContent=f(xmax*i/4);root.append(t)}
+ root.append(svg("line",{x1:L,y1:B,x2:Q,y2:B,stroke:"#333"}),svg("line",{x1:L,y1:T,x2:L,y2:B,stroke:"#333"}));
+ let d="";for(let i=0;i<=240;i++){const x=xmax*i/240;d+=(i?"L":"M")+X(x)+","+Y(cover(x))+" "}
+ root.append(svg("path",{d,fill:"none",stroke:"#272c30","stroke-width":"2.5"}));
+ const ox=X(R),oy=Y(2*R/SQ3);root.append(svg("line",{x1:ox,y1:T,x2:ox,y2:B,stroke:"#d88a25","stroke-width":"2","stroke-dasharray":"5 4"}),svg("circle",{cx:ox,cy:oy,r:5,fill:"#d88a25"}));
+ root.append(svg("circle",{cx:X(s),cy:Y(cover(s)),r:6,fill:"#d43d3d",stroke:"#fff","stroke-width":"1.5"}));
+ let tx=svg("text",{x:295,y:287,"text-anchor":"middle","font-size":"11"});tx.textContent="Centre-triangle side length s (cm)";root.append(tx);
+ let ty=svg("text",{x:12,y:130,transform:"rotate(-90 12 130)","text-anchor":"middle","font-size":"11"});ty.textContent="Coverage limit r_cover(s) (cm)";root.append(ty);
+ let lab=svg("text",{x:Math.min(ox+7,Q-92),y:Math.max(T+12,oy-10),"font-size":"10",fill:"#b77820"});lab.textContent="s* = R";root.append(lab);
+ const targetY=Y(targetR);root.append(svg("line",{x1:L,y1:targetY,x2:Q,y2:targetY,stroke:"#2469a5","stroke-width":"1.6","stroke-dasharray":"4 4"}));
+ let tl=svg("text",{x:Q-4,y:Math.max(T+10,targetY-5),"text-anchor":"end","font-size":"10",fill:"#2469a5"});tl.textContent="chosen r = "+f(targetR);root.append(tl);
+ const roots=[];if(targetR<=2*R/SQ3+1e-8 && targetR>=R-1e-8){
+   function bisect(a,b){let fa=cover(a)-targetR;for(let j=0;j<60;j++){const m=(a+b)/2,fm=cover(m)-targetR;if(fa*fm<=0)b=m;else{a=m;fa=fm}}return (a+b)/2}
+   const end=SQ3*R,peak=R;
+   if(Math.abs(targetR-R)<1e-8){roots.push(0,end)}
+   else if(Math.abs(targetR-2*R/SQ3)<1e-8){roots.push(R)}
+   else {roots.push(bisect(0,peak),bisect(peak,end))}
+ }
+ roots.forEach((v,i)=>{const px=X(v),py=Y(targetR);root.append(svg("circle",{cx:px,cy:py,r:5,fill:"#2469a5",stroke:"#fff","stroke-width":"1.5"}));let t=svg("text",{x:px+(i===0?5:-5),y:Math.max(T+10,py-9),"text-anchor":i===0?"start":"end","font-size":"10",fill:"#2469a5"});t.textContent="s"+(i+1)+"="+f(v);root.append(t)})
+}
+function update(){
+ const smax=SQ3*R,opt=R,max=2*R/SQ3,cap=cover(s),eps=1e-7*Math.max(1,R);
+ $("Rv").textContent=f(R)+" cm";$("sv").textContent=f(s)+" cm";$("rv").textContent=f(targetR)+" cm";
+ $("s").min=.001;$("s").max=smax;$("s").value=s;$("smax").textContent=f(smax)+" cm";
+ $("targetSlider").max=1.5*R;$("targetSlider").value=targetR;$("rNumber").max=1.5*R;$("rNumber").value=targetR;$("rmaxSlider").textContent=f(1.5*R)+" cm";$("sNumber").max=smax;$("sNumber").value=s;
+ $("currentR").textContent=f(cap);$("optimalS").textContent=f(opt);$("maximumR").textContent=f(max);
+ $("ratio").textContent=f(cap/R);$("manualRatio").textContent=f(targetR/R);$("criticalRatio").textContent=f(max/R);
+ const low=$("criticalLow"),high=$("criticalHigh");
+ if(targetR>max+eps){low.textContent="None";high.textContent="None"}
+ else if(targetR<R-eps){low.textContent="None";high.textContent="None"}
+ else if(Math.abs(targetR-R)<=eps){low.textContent="0.00";high.textContent=f(smax)}
+ else if(Math.abs(targetR-max)<=eps){low.textContent=f(R);high.textContent=f(R)}
+ else {function root(a,b){let fa=cover(a)-targetR;for(let j=0;j<60;j++){let m=(a+b)/2,fm=cover(m)-targetR;if(fa*fm<=0)b=m;else{a=m;fa=fm}}return (a+b)/2}low.textContent=f(root(0,R));high.textContent=f(root(R,smax))}
+ const ds=$("derivative");
+ if(Math.abs(s-opt)<=eps){ds.style.borderColor="#d88a25";ds.innerHTML="<b>Maximum · zero tolerance</b>r′(s) = 0"}
+ else if(s<opt){ds.style.borderColor="#287c4a";ds.innerHTML="<b>Increasing</b>r′(s) &gt; 0"}
+ else{ds.style.borderColor="#4776a8";ds.innerHTML="<b>Decreasing</b>r′(s) &lt; 0"}
+ const ps=$("playability"),check=$("geometryCheck");
+ if(targetR>max+eps){ps.style.borderColor="#d43d3d";ps.innerHTML="<b>Impossible to cover</b>Target is larger than the maximum coverage radius";check.innerHTML="<b style='color:#bd3030'>Not fully covered.</b> The red target circle extends into uncovered gaps between the discs."}
+ else if(Math.abs(targetR-max)<=eps){ps.style.borderColor="#d88a25";ps.innerHTML="<b>Zero tolerance, hardest playable</b>Target is exactly at the maximum";check.innerHTML="<b style='color:#b77820'>Just covered.</b> The target circle is tangent to the three gap-limiting directions."}
+ else{ps.style.borderColor="#287c4a";ps.innerHTML="<b>Playable · there is tolerance</b>Target radius is below the coverage limit";check.innerHTML="<b style='color:#287c4a'>Fully covered.</b> The target circle fits inside the union of the three discs."}
+ drawGeometry();drawChart();
+}
+function setPreset(name){
+ const max=2*R/SQ3,p={
+ increasing:{s:.5*R,t:.82*max,msg:"Increasing: s = 0.50R · r′(s) > 0"},
+ near:{s:.9*R,t:.97*max,msg:"Near maximum: close to the peak, with a small coverage margin"},
+ critical:{s:R,t:max,msg:"Critical point: s = R · r′(s) = 0 · maximum covered radius"},
+ decreasing:{s:1.5*R,t:.9*max,msg:"Decreasing: s = 1.50R · r′(s) < 0"},
+ impossible:{s:R,t:1.1*max,msg:"Impossible target: target radius is 10% above the maximum"}
+ }[name];
+ s=p.s;targetR=p.t;$("presetText").textContent=p.msg;
+ document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("active",b.dataset.p===name));update();
+}
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.p)));
+$("R").addEventListener("change",()=>{const n=Number($("R").value);if(!Number.isFinite(n)||n<=0){$("R").value=R;return}const sr=s/R,tr=targetR/R;R=Math.min(100,Math.max(.1,n));s=Math.min(SQ3*R,Math.max(.001,sr*R));targetR=tr*R;document.querySelectorAll("[data-p]").forEach(b=>b.classList.remove("active"));$("presetText").textContent="Custom values";update()});
+function customMode(message){document.querySelectorAll("[data-p]").forEach(b=>b.classList.remove("active"));$("presetText").textContent=message;}
+$("s").addEventListener("input",()=>{s=Number($("s").value);customMode("Custom triangle spacing");update()});
+$("sNumber").addEventListener("change",()=>{const v=Number($("sNumber").value);if(Number.isFinite(v)){s=Math.max(.001,Math.min(SQ3*R,v));customMode("Custom triangle spacing");update()}});
+$("targetSlider").addEventListener("input",()=>{targetR=Number($("targetSlider").value);customMode("Custom target radius");update()});
+$("rNumber").addEventListener("change",()=>{const v=Number($("rNumber").value);if(Number.isFinite(v)){targetR=Math.max(0,Math.min(1.5*R,v));customMode("Custom target radius");update()}});
+update();
+</script>
+</body>
+</html>
